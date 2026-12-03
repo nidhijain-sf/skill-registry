@@ -16,7 +16,9 @@ REPO = os.environ.get("REGISTRY_REPO", "nidhijain-sf/skill-registry")
 PAGE = os.environ.get("REGISTRY_PAGE", f"https://{REPO.split('/')[0]}.github.io/{REPO.split('/')[1]}/")
 ALLOWED = {u.strip() for u in os.environ.get("SUBMIT_ALLOWED_USERS", "").split(",") if u.strip()}
 
-app = App(token=os.environ["SLACK_BOT_TOKEN"])
+# Socket Mode: Slack connects over a websocket, so there are no HTTP requests to
+# sign and no signing secret is needed.
+app = App(token=os.environ["SLACK_BOT_TOKEN"], request_verification_enabled=False)
 
 HELP = (
     "*Skill Registry*\n"
