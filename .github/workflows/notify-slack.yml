@@ -1,0 +1,32 @@
+name: Notify Slack
+
+# Posts a short message to a Slack channel when a skill pull request opens or merges.
+# Needs the repository secret SLACK_WEBHOOK_URL (a Slack incoming webhook). Without it the job does nothing.
+# The pull request title is untrusted text. It reaches the message only through jq, never a shell command.
+on:
+  pull_request_target:
+    types: [opened, reopened, closed]
+
+permissions: {}
+
+jobs:
+  notify:
+    if: startsWith(github.head_ref, 'skill/')
+    runs-on: ubuntu-latest
+    env:
+      WEBHOOK: ${{ secrets.SLACK_WEBHOOK_URL }}
+      PR_TITLE: ${{ github.event.pull_request.title }}
+      PR_URL: ${{ github.event.pull_request.html_url }}
+      ACTION: ${{ github.event.action }}
+      MERGED: ${{ github.event.pull_request.merged }}
+    steps:
+      - name: Post to Slack
+        run: |
+          if [ -z "$WEBHOOK" ]; then echo "No SLACK_WEBHOOK_URL secret, skipping."; exit 0; fi
+          if [ "$ACTION" = "closed" ]; then
+            if [ "$MERGED" = "true" ]; then lead="Approved and listed"; else lead="Closed without merging"; fi
+          else
+            lead="Waiting for review"
+          fi
+          jq -n --arg t "$lead: $PR_TITLE" --arg u "$PR_URL" '{text: "\($t)\n\($u)"}' \
+            | curl -sS -X POST -H 'Content-Type: application/json' --data @- "$WEBHOOK"

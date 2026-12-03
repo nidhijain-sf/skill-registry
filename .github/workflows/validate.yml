@@ -18,6 +18,9 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Slackbot tests
+        run: python slackbot/test_logic.py
+
       - name: Validate skills (schema, secrets, risky files)
         run: python scripts/validate.py
 

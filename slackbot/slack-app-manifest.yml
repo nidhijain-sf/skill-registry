@@ -1,0 +1,24 @@
+# Paste into api.slack.com/apps, Create New App, From a manifest.
+display_information:
+  name: Skill Registry
+  description: Find and submit team skills
+features:
+  bot_user:
+    display_name: Skill Registry
+    always_online: false
+  slash_commands:
+    - command: /skills
+      description: Search or submit a skill
+      usage_hint: search <words> | submit
+      should_escape: false
+oauth_config:
+  scopes:
+    bot:
+      - commands
+      - chat:write
+settings:
+  interactivity:
+    is_enabled: true
+  socket_mode_enabled: true
+  org_deploy_enabled: false
+  token_rotation_enabled: false
